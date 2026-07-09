@@ -33,15 +33,25 @@ def load_data():
     try:
         with open("students.txt", "r") as file:
             for line in file:
-                roll, name, age, marks = line.strip().split(",")
-                students.append(
-                    Student(
-                        int(roll),
-                        name,
-                        int(age),
-                        float(marks)
+                line = line.strip()
+                if not line:          # skip empty lines
+                    continue
+                parts = line.split(",")
+                if len(parts) != 4:   # skip malformed lines
+                    continue
+                try:
+                    roll, name, age, marks = parts
+                    students.append(
+                        Student(
+                            int(roll),
+                            name,
+                            int(age),
+                            float(marks)
+                        )
                     )
-                )
+                except ValueError:
+                    # skip lines with invalid numeric data
+                    continue
     except FileNotFoundError:
         pass
 
@@ -49,8 +59,9 @@ def load_data():
 def save_data():
     with open("students.txt", "w") as file:
         for student in students:
+            # Use a real newline character, not "\\n"
             file.write(
-                f"{student.roll_no},{student.name},{student.age},{student.marks}\\n"
+                f"{student.roll_no},{student.name},{student.age},{student.marks}\n"
             )
 
 
@@ -64,6 +75,9 @@ def add_student():
                 return
 
         name = input("Enter Name: ")
+        if not name.strip():
+            print("Name cannot be empty!")
+            return
 
         age = int(input("Enter Age: "))
         if age <= 0:
@@ -76,7 +90,6 @@ def add_student():
             return
 
         students.append(Student(roll, name, age, marks))
-
         print("Student Added Successfully!")
 
     except ValueError:
@@ -176,7 +189,7 @@ def highest_marks():
 
     top_student = max(students, key=lambda student: student.marks)
 
-    print("\\nTop Scoring Student")
+    print("\nTop Scoring Student")
     top_student.display()
 
 
@@ -191,7 +204,7 @@ def sort_students():
         reverse=True
     )
 
-    print("\\nStudents Sorted by Marks")
+    print("\nStudents Sorted by Marks")
 
     for student in sorted_students:
         student.display()
@@ -203,58 +216,48 @@ load_data()
 
 # Main Menu
 while True:
+    print(f"""
+========== STUDENT MANAGEMENT SYSTEM ==========
+1. Add Student
+2. Display All Students
+3. Search Student by Roll Number
+4. Search Student by Name
+5. Update Marks
+6. Delete Student
+7. Average Marks
+8. Highest Marks
+9. Sort Students by Marks
+10. Save Data
+11. Exit
+""")
 
-    print("\\n========== STUDENT MANAGEMENT SYSTEM ==========")
-    print("1. Add Student")
-    print("2. Display All Students")
-    print("3. Search Student by Roll Number")
-    print("4. Search Student by Name")
-    print("5. Update Marks")
-    print("6. Delete Student")
-    print("7. Average Marks")
-    print("8. Highest Marks")
-    print("9. Sort Students by Marks")
-    print("10. Save Data")
-    print("11. Exit")
-
-    choice = input("\nEnter Your Choice: ")
+    choice = input("Enter Your Choice: ")
 
     if choice == "1":
         add_student()
-
     elif choice == "2":
         display_students()
-
     elif choice == "3":
         search_student()
-
     elif choice == "4":
         search_by_name()
-
     elif choice == "5":
         update_marks()
-
     elif choice == "6":
         delete_student()
-
     elif choice == "7":
         average_marks()
-
     elif choice == "8":
         highest_marks()
-
     elif choice == "9":
         sort_students()
-
     elif choice == "10":
         save_data()
         print("Data Saved Successfully.")
-
     elif choice == "11":
         save_data()
         print("Data Saved.")
         print("Thank You!")
         break
-
     else:
         print("Invalid Choice. Please try again.")
